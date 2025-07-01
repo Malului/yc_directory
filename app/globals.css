@@ -1,31 +1,32 @@
 @import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme {
   --radius: 0.5rem;
-  
+
   --color-primary: #EE2B69;
   --color-primary-100: #FFE8F0;
   --color-secondary: #FBE843;
-  
+
   --color-black: #000000;
   --color-black-100: #333333;
   --color-black-200: #141413;
   --color-black-300: #7D8087;
-  
+
   --color-white: #FFFFFF;
   --color-white-100: #F7F7F7;
-  
+
   --font-family-work-sans: "Work Sans", sans-serif;
-  
+
   --breakpoint-xs: 475px;
-  
+
   --shadow-100: 2px 2px 0px 0px rgb(0, 0, 0);
   --shadow-200: 2px 2px 0px 2px rgb(0, 0, 0);
   --shadow-300: 2px 2px 0px 2px rgb(238, 43, 105);
 }
 
-/* Custom classes defined outside utilities layer */
 .pattern {
   background-image: linear-gradient(
     to right,
@@ -100,6 +101,16 @@
 
   .pink_container {
     @apply w-full bg-primary min-h-[530px] flex justify-center items-center flex-col py-10 px-6;
+    background-image: linear-gradient(
+    to right,
+    transparent 49.5%,
+    rgba(251, 232, 67, 0.2) 49.5%,
+    rgba(251, 232, 67, 0.6) 50.5%,
+    transparent 50.5%
+  );
+  background-size: 5% 100%;
+  background-position: center;
+  background-repeat: repeat-x;
   }
 
   .tag {
