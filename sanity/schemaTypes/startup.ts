@@ -13,7 +13,7 @@ export const startup = defineType({
         defineField({
             name: 'slug',
             type: 'slug',
-            option: { source: 'title'},
+            options: { source: 'title'},
             validation: (rule) => rule.required()
         }),
         defineField({

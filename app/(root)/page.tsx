@@ -1,33 +1,25 @@
 import StartupCard, { StartupTypeCard } from "@/components/StartupCard";
 import SearchForm from "../../components/SearchForm";
 
-import Link from "next/link";
-import { type SanityDocument } from "next-sanity";
-import { client } from "@/sanity/lib/client";
 import { STARTUP_QUERY } from '@/sanity/lib/queries'
+import { SanityLive, sanityFetch } from "@/sanity/lib/live";
+import { auth } from "@/auth";
 
 
 
 export default async function Home({ searchParams}: { searchParams: Promise<{ query?: string }>}) {
   const query = ( await searchParams).query;
+  const params = { search: query || null};
+
+  const session = await auth();
+
+  //console.log(session?.id);
   
   const options = { next: { revalidate: 60 } };
 
-  const posts = await client.fetch(STARTUP_QUERY, {}, options);
+  // const posts = await client.fetch(STARTUP_QUERY, {}, options);
+  const { data: posts } = await sanityFetch({ query: STARTUP_QUERY, params });
 
-  console.log(JSON.stringify(posts, null, 2));
-
-//   const posts = [ { 
-//     _createdAt: new Date(),
-//     author: { _id: 1, name: 'Kuluta' },
-//     views: 99,
-//     _id: 1,
-//     description: 'This is the description',
-//     image: 'https://convoyofhope.org/wp-content/uploads/2023/12/12-01-23-Kenya-Somalia-Flood-DS-WhatsApp-Image-2023-12-01-at-8.53.04-AM.jpg',
-//     category: 'Robots',
-//     title: 'We Robots'
-//   },
-// ]
 
 
   return (
@@ -63,6 +55,7 @@ export default async function Home({ searchParams}: { searchParams: Promise<{ qu
           </ul>
       </section>
 
+      <SanityLive />
       </>
   )
 }
