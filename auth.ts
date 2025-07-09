@@ -6,6 +6,9 @@ import { writeClient } from "@/sanity/lib/write-client";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [GitHub],
+  session: {
+    strategy: "jwt",
+  },
   callbacks: {
     async signIn({
       user: { name, email, image },
@@ -16,8 +19,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         .fetch(AUTHOR_BY_GITHUB_ID_QUERY, {
           id: profile?.id,
         });
-
-        console.log(existingUser)
 
       if (!existingUser) {
         await writeClient.withConfig({ useCdn: false}).create({
@@ -35,20 +36,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async jwt({ token, account, profile }) {
       if (account && profile) {
-        const user = await client
-          .withConfig({ useCdn: false })
-          .fetch(AUTHOR_BY_GITHUB_ID_QUERY, {
-            id: profile?.id,
-          });
+        try {
+          const user = await client
+            .withConfig({ useCdn: false })
+            .fetch(AUTHOR_BY_GITHUB_ID_QUERY, {
+              id: profile?.id,
+            });
 
-        token.id = user?._id;
+          token.id = user?._id;
+        } catch (error) {
+          console.error("Error in JWT callback:", error);
+        }
       }
 
       return token;
     },
     async session({ session, token }) {
-      Object.assign(session, { id: token.id });
+      if (token?.id && session?.user) {
+        session.user.id = token.id as string;
+      }
+      
       return session;
     },
   },
+  // Keep debug only in development
+  debug: process.env.NODE_ENV === "development",
 });

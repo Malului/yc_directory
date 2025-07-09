@@ -12,11 +12,19 @@ export const createPitch = async (
 ) => {
   const session = await auth();
 
-  if (!session)
+  if (!session) {
     return parseServerActionResponse({
       error: "Not signed in",
       status: "ERROR",
     });
+  }
+
+  if (!session.user?.id) {
+    return parseServerActionResponse({
+      error: "User ID not found in session",
+      status: "ERROR",
+    });
+  }
 
   const { title, description, category, link } = Object.fromEntries(
     Array.from(form).filter(([key]) => key !== "pitch"),
@@ -31,12 +39,12 @@ export const createPitch = async (
       category,
       image: link,
       slug: {
-        _type: slug,
+        _type: "slug",
         current: slug,
       },
       author: {
         _type: "reference",
-        _ref: session?.user?.id,
+        _ref: session.user.id,
       },
       pitch,
     };
@@ -49,7 +57,7 @@ export const createPitch = async (
       status: "SUCCESS",
     });
   } catch (error) {
-    console.log(error);
+    console.error("Error creating startup:", error);
 
     return parseServerActionResponse({
       error: JSON.stringify(error),
